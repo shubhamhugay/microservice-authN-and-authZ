@@ -1,13 +1,20 @@
 package com.wee4u.auth.entity;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.wee4u.auth.enums.Role;
+
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -24,7 +31,9 @@ public class Users implements UserDetails {
 	private String password;
 	private String email;
 	private String phoneNo;
-	private String role;
+
+	@Enumerated(EnumType.STRING)
+	private Role role;
 
 	public Users() {
 		super();
@@ -32,7 +41,7 @@ public class Users implements UserDetails {
 	}
 
 	public Users(Long id, String firstName, String lastName, String username, String password, String email,
-			String phoneNo, String role) {
+			String phoneNo, Role role) {
 		super();
 		this.id = id;
 		this.firstName = firstName;
@@ -82,7 +91,12 @@ public class Users implements UserDetails {
 
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
-		return List.of(new SimpleGrantedAuthority(role));
+		Set<SimpleGrantedAuthority> authorities = new HashSet();
+
+		authorities.add(new SimpleGrantedAuthority("ROLE_" + role.name()));
+		authorities.addAll(role.getPermissions().stream()
+				.map(permissions -> new SimpleGrantedAuthority(permissions.name())).collect(Collectors.toSet()));
+		return authorities;
 	}
 
 	public String getPassword() {
@@ -93,11 +107,11 @@ public class Users implements UserDetails {
 		this.password = password;
 	}
 
-	public String getRole() {
+	public Role getRole() {
 		return role;
 	}
 
-	public void setRole(String role) {
+	public void setRole(Role role) {
 		this.role = role;
 	}
 

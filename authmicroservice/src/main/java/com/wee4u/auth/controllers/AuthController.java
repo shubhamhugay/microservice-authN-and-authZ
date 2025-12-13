@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.wee4u.auth.entity.AuthRequest;
+import com.wee4u.auth.entity.Users;
 import com.wee4u.auth.util.JWTUtil;
 
 @RestController
@@ -37,7 +38,6 @@ public class AuthController {
 		return "error creating token";
 
 	}
-
-	// create jwt token
+	
 
 }
